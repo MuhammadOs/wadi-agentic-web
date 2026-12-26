@@ -108,8 +108,22 @@ class ScriptedModel {
     if (process.env.E2E_DEBUG) {
       console.log(`  model request from ${agent}; results: ${JSON.stringify(results).slice(0, 600)}`);
     }
-    const reply = this.play(agent, tools, request, results);
+    const reply = this.play(agent, tools, request, results, system);
     return reply;
+  }
+
+  /**
+   * Count requests per agent, for the log.
+   *
+   * :param requests: The recorded requests.
+   * :return: Text such as "concierge_assistant 3, yasmina_assistant 2".
+   */
+  static byAgent(requests) {
+    const counts = {};
+    for (const entry of requests) {
+      counts[entry.agent] = (counts[entry.agent] || 0) + 1;
+    }
+    return Object.entries(counts).map(([agent, count]) => `${agent} ${count}`).join(", ");
   }
 
   /**
@@ -150,7 +164,7 @@ class ScriptedModel {
    * :param results: This turn's tool results by tool name.
    * :return: {text} or {calls}.
    */
-  play(agent, tools, request, results) {
+  play(agent, tools, request, results, system = "") {
     const dates = request.match(/\d{4}-\d{2}-\d{2}/g) || [];
     if (agent === "concierge_assistant") {
       if (/book/i.test(request)) {
@@ -160,16 +174,17 @@ class ScriptedModel {
         const text = ScriptedModel.partnerText(results.yasmina_suites);
         return { text: `Yasmina Garden Suites says: ${text}\n\nThe request is not a confirmed booking yet: reception calls you back to confirm.` };
       }
-      if (!results.website_get_trip_plan) {
-        return { calls: [{ name: "website_get_trip_plan", args: {} }] };
-      }
       if (!results.yasmina_suites || !results.lulu_dental) {
-        const state = ScriptedModel.receipt(results.website_get_trip_plan);
-        const checkIn = ScriptedModel.addDays(state.today.date, 14);
+        // Today's date comes from the line the page adds to the instructions, so the
+        // first reply makes every call at once: they run in parallel.
+        const today = (system.match(/Today is (\d{4}-\d{2}-\d{2})/) || [])[1];
+        assert.ok(today, "The page gave the concierge today's date.");
+        const checkIn = ScriptedModel.addDays(today, 14);
         const checkOut = ScriptedModel.addDays(checkIn, 2);
         this.trip = { checkIn, checkOut };
         return {
           calls: [
+            { name: "website_get_trip_plan", args: {} },
             { name: "yasmina_suites", args: { request: `Which apartments are free for 2 guests from ${checkIn} to ${checkOut}, and what does each cost?` } },
             { name: "lulu_dental", args: { request: `Open times for an implant consultation from ${ScriptedModel.addDays(checkIn, 1)}, over 3 days?` } },
           ],
@@ -401,7 +416,8 @@ try {
   assert.equal(planItems, 3, "The plan on the page has check-in, appointment and check-out.");
   await page.locator("#trip").scrollIntoViewIfNeeded();
   await page.screenshot({ path: path.join(SHOTS, `${PREFIX}3-concierge-plan-on-page.png`) });
-  console.log(`1. Concierge plan: ${model.trip.unit}, ${model.trip.total}; appointment ${model.trip.appointment} ${model.trip.time}.`);
+  console.log(`1. Concierge plan: ${model.trip.unit}, ${model.trip.total}; appointment ${model.trip.appointment} ${model.trip.time}. Model requests: ${model.requests.length} (${ScriptedModel.byAgent(model.requests)}).`);
+  model.mark = model.requests.length;
 
   // 2. The visitor books the apartment in the hotel's own window.
   await page.locator("#assistant").scrollIntoViewIfNeeded();
@@ -412,7 +428,7 @@ try {
   await open.waitFor({ timeout: 30000 });
   await page.screenshot({ path: path.join(SHOTS, `${PREFIX}4-concierge-open-partner-window.png`) });
   const [popup] = await Promise.all([context.waitForEvent("page"), open.click()]);
-  await popup.waitForSelector("#write-name", { timeout: 20000 });
+  await popup.waitForSelector("#write-name", { timeout: 45000 });
   await popup.setViewportSize({ width: 700, height: 760 });
   await popup.fill("#write-name", "Sara Adel");
   await popup.fill("#write-phone", "0100 555 0199");
@@ -423,7 +439,7 @@ try {
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(SHOTS, `${PREFIX}7-concierge-booking-code.png`) });
   const code = (await page.textContent("#ns-msgs")).match(/YS-[A-Z0-9]{4}/)[0];
-  console.log(`2. Booked in the hotel's window: ${code}.`);
+  console.log(`2. Booked in the hotel's window: ${code}. Model requests: ${model.requests.length - model.mark}.`);
   await popup.close().catch(() => {});
 
   // 3. The hotel's own page shows the request, made through the partner window.

@@ -78,7 +78,7 @@ class SiteActions {
     const properties = SiteActions.stayProperties();
     return {
       name: "check_availability",
-      description: "Check which apartments are free for a stay and what each costs, with each night's rate. Give unitId to check one apartment, or leave it out to check all. Changes nothing on the page. Returns ok false with a reason when the dates or guests break a rule.",
+      description: "Check which apartments are free for a stay and what each costs, with beds, guest limits, check-in and check-out times, payment and cancellation terms: enough to answer in one call. Give unitId to check one apartment, or leave it out to check all. Changes nothing on the page. Returns ok false with a reason when the dates or guests break a rule.",
       effect: "read",
       inputSchema: {
         type: "object",

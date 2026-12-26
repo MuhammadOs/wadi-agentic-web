@@ -2,6 +2,7 @@
 // agentify-website skill's templates/site.js (Apache-2.0, cognizant-ai-labs/agentic-web):
 // the same boot, confirmation dialog and consent focus, with words in English and Arabic.
 // Each site's site.js sets GREETING, DIALOGS and reviewDetails, then calls start().
+import { Dates } from "./dates.js";
 import { Lang } from "./lang.js";
 
 /**
@@ -55,6 +56,9 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
+      AssistantMount.addTodayContext();
+      setInterval(AssistantMount.addTodayContext, 60000);
+      AssistantMount.watchForSlowModel();
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
@@ -74,6 +78,59 @@ export class AssistantMount {
       return null;
     }
   }
+
+  /**
+   * The line the page adds to the front agent's prompt, before today's date.
+   */
+  static TODAY_MARK = "\n\n[From this page] Today is ";
+
+  /**
+   * Give this site's front agent today's date, so it can work out dates without spending
+   * a model round trip on a read action. The published network stays as it is: this adds
+   * one line to the loaded copy's instructions, for this page only. Partner networks this
+   * site calls are not changed; they get exact dates in the request.
+   */
+  static addTodayContext() {
+    const engine = AssistantMount.engine;
+    const front = engine?.top?.manifest?.networks?.[0]?.front_man;
+    const spec = front ? engine.top.network?.getAgentSpec?.(front) : null;
+    if (!spec || typeof spec.instructions !== "string") {
+      return;
+    }
+    const today = Dates.today();
+    const base = spec.instructions.split(AssistantMount.TODAY_MARK)[0];
+    spec.instructions = `${base}${AssistantMount.TODAY_MARK}${today} (${Dates.describe(today).en}).`;
+  }
+
+  /**
+   * When a message runs out of time, add a tip that names a faster free model.
+   */
+  static watchForSlowModel() {
+    const messages = document.querySelector("#ns-msgs");
+    if (!messages) {
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      for (const message of messages.querySelectorAll(".ns-msg.bot:not(.wadi-tip)")) {
+        if (message.textContent.includes("did not finish within the 90 seconds") && !message.dataset.wadiTipped) {
+          message.dataset.wadiTipped = "1";
+          const tip = document.createElement("div");
+          tip.className = "ns-msg bot wadi-tip";
+          tip.textContent = `${AssistantMount.SLOW_TIP.en}\n\n${AssistantMount.SLOW_TIP.ar}`;
+          message.after(tip);
+        }
+      }
+    });
+    observer.observe(messages, { childList: true, subtree: true, characterData: true });
+  }
+
+  /**
+   * The tip shown after a message runs out of time.
+   */
+  static SLOW_TIP = {
+    en: "Tip: use a faster model. In ⚙ AI model settings → Advanced settings, set Model to gemini-3.5-flash-lite (Google AI Studio's fastest), or paste a free Groq key from console.groq.com/keys, which is faster still. Then send your message again.",
+    ar: "نصيحة: استخدم نموذجاً أسرع. من ⚙ AI model settings ← Advanced settings اكتب في Model القيمة gemini-3.5-flash-lite (الأسرع في Google AI Studio)، أو الصق مفتاح Groq مجانياً من console.groq.com/keys وهو أسرع. ثم أرسل رسالتك مرة أخرى.",
+  };
 
   /**
    * Tell whether the chat needs the visitor's key before it can answer, as the runtime's

@@ -63,7 +63,9 @@ export const API_KEY_PROVIDERS = [
     name: "Google AI Studio",
     keyUrl: "https://aistudio.google.com/apikey",
     router: "https://generativelanguage.googleapis.com/v1beta/openai",
-    model: "models/gemini-3.8-flash",
+    // Changed by wadi-agentic-web: the fastest stable Flash-Lite, so a free AI Studio key
+    // finishes a multi-site message well inside the 90 seconds (was models/gemini-3.8-flash).
+    model: "models/gemini-3.5-flash-lite",
     // AI Studio now creates "AQ." keys; keys made earlier start with "AIza".
     keyPrefixes: ["AIza", "AQ."],
     accessNote: "Free tier",

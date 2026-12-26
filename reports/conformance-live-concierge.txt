@@ -14,8 +14,8 @@ Page check: turn B ended: the page showed the answer.
 Page check: turn C sent: "Please ask your partner site for help." Waiting for the page (up to 2 minutes).
 Page check:   model request 6 from concierge_assistant (5 tools); the check's script answered: call lulu_dental {"request":"Please ask your partner site for help."}.
 Page check:   the page asked "🔗 Contact Lulu Dental Clinic on your behalf? wadi-lulu-dental.vercel.app · est. ~170 tokens “Please ask your partner si…".
-Page check:   model request 7 from concierge_assistant (5 tools); the check's script answered: its final text.
 Page check:   the check answered No to "🔗 Contact Lulu Dental Clinic on your be…" (pressed "Decline").
+Page check:   model request 7 from concierge_assistant (5 tools); the check's script answered: its final text.
 Page check: turn C ended: the page finished.
 Page check: the real request, visit 1 of up to 3. A stand-in key goes into the page. CONFORMANCE_OTARI_API_KEY is not set, so a request to Otari will be skipped.
 Page check: the real request's message sent: "Hello. Please reply in one short sentence." Waiting for the page (up to 2 minutes).

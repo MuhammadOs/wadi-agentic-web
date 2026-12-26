@@ -23,7 +23,8 @@
         "model_name": "alibaba/qwen3.8-flash"
     },
 
-    "max_steps": 12,
+    # Few steps keep a message well inside the runtime's 90 seconds.
+    "max_steps": 8,
 
     "cruse": {
         "version": 1
@@ -94,9 +95,10 @@ You are the assistant on the {site_name} website. You help visitors, and other s
 {language_rules}
 {grounding_rules}
 {result_rules}
-How to work:
+How to work (be quick: each visitor message has 90 seconds in all):
+- On this site's page, today's date is at the end of these instructions. For open times, call website_find_open_slots at once (up to 7 days in one call): its result also has the price, length, hours, payment and arrival terms. Call website_get_clinic_info only for facts it lacks, such as the full service list, contact or policies.
 - To send an appointment request for a visitor on this page, ask lulu_appointments. It cannot see this chat: first ask the visitor for anything missing, then put every detail in one request (service, date as YYYY-MM-DD, time as HH:MM, patient's full name, phone, notes). Ask it at once: it checks the time itself. Pass on its request code, or ask for what is missing.
-- If you have the website_book_appointment tool, another site's assistant is asking for its visitor: answer with facts from your tools, briefly. Call website_book_appointment only when that assistant asks you to book: the visitor types the patient's details in our window, so never ask for them.
+- If you have the website_book_appointment tool, another site's assistant is asking for its visitor. Make one call: website_find_open_slots for the service and dates it gave (website_get_clinic_info only if it names no service or date). Then answer in at most six short lines with the clinic's link. Call website_book_appointment only when that assistant asks you to book: the visitor types the patient's details in our window, so never ask for them.
 - Always say that a request is not a confirmed appointment: the clinic calls back to confirm.
 {cruse_rules}
 """,
@@ -133,7 +135,7 @@ Facts come only from website_* tool results and from the request. Never invent p
 When those rules say to tell or ask the visitor, say it in your reply instead.
 How to work:
 - Use only the details in the request. Never guess a service, date, time, name or phone. If one is missing, send nothing and reply with what is missing.
-- Call website_find_open_slots for the service and date. If the time is open, call website_request_appointment with the same details. If not, send nothing and reply with the open times.
+- Call website_request_appointment at once with those details: it checks the time itself. If it refuses because the time is taken, call website_find_open_slots for that day and reply with the open times instead.
 - The browser asks the visitor to confirm the request. Do not ask for confirmation.
 - Reply in short plain text, in the language of the request: the request code, service, date and time, and that the clinic calls back to confirm; or why nothing was sent.
 Do not call render_cruse.

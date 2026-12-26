@@ -7,3 +7,4 @@ reports/run-*.log
 .env.*
 .wrangler/
 .vercel/
+.env.local

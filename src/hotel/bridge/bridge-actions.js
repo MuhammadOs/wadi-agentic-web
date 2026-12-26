@@ -74,7 +74,7 @@ class BridgeActions {
   static availabilityAction() {
     return {
       name: "check_availability",
-      description: "Check which apartments are free for a stay and what each costs, with each night's rate. Give unitId to check one apartment, or leave it out to check all. Changes nothing. Returns ok false with a reason when the dates or guests break a rule.",
+      description: "Check which apartments are free for a stay and what each costs, with beds, guest limits, check-in and check-out times, payment and cancellation terms and the hotel's link: enough to answer in one call. Give unitId to check one apartment, or leave it out to check all. Changes nothing. Returns ok false with a reason when the dates or guests break a rule.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.EVERY_SITE,
@@ -86,7 +86,8 @@ class BridgeActions {
       },
       execute: (args) => {
         const store = new HotelStore();
-        return args.unitId ? store.quote(args) : store.search(args);
+        const result = args.unitId ? store.quote(args) : store.search(args);
+        return { ...result, siteLink: new URL("../", import.meta.url).href };
       },
     };
   }

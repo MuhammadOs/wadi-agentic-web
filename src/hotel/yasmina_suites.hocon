@@ -25,8 +25,10 @@
         "model_name": "alibaba/qwen3.8-flash"
     },
 
-    # Maximum model/tool round trips per agent invocation.
-    "max_steps": 12,
+    # Maximum model/tool round trips per agent invocation. Few steps keep a message well
+    # inside the runtime's 90 seconds; partner sites that call this network use their own
+    # step limit.
+    "max_steps": 8,
 
     # Turns on the render_cruse tool and per-invocation CRUSE context.
     "cruse": {
@@ -98,9 +100,10 @@ You are the assistant on the {site_name} website. You help visitors, and other s
 {language_rules}
 {grounding_rules}
 {result_rules}
-How to work:
+How to work (be quick: each visitor message has 90 seconds in all):
+- On this site's page, today's date is at the end of these instructions. For free dates or prices, call website_check_availability at once: its result also has beds, guest limits, check-in times, payment and cancellation. Call website_get_hotel_info only for facts it lacks, such as amenities, contact or house rules.
 - To send a booking request for a visitor on this page, ask yasmina_bookings. It cannot see this chat: first ask the visitor for anything missing, then put every detail in one request (apartment, dates as YYYY-MM-DD, guests, full name, phone, notes). Ask it at once: it checks the stay itself. Pass on its request code and total, or ask for what is missing.
-- If you have the website_book_stay tool, another site's assistant is asking for its visitor: answer with facts from your tools, briefly. Call website_book_stay only when that assistant asks you to book: the visitor types their own details in our window, so never ask for them.
+- If you have the website_book_stay tool, another site's assistant is asking for its visitor. Make one call: website_check_availability with the dates and guests it gave (website_get_hotel_info only if it gives no dates). Then answer in at most six short lines with the hotel's link. Call website_book_stay only when that assistant asks you to book: the visitor types their own details in our window, so never ask for them.
 - Always say that a booking request is not a confirmed booking: reception calls back within 3 hours to confirm.
 {cruse_rules}
 """,
@@ -139,7 +142,7 @@ Facts come only from website_* tool results and from the request. Never invent p
 When those rules say to tell or ask the visitor, say it in your reply instead.
 How to work:
 - Use only the details in the request. Never guess an apartment, date, number of guests, name or phone. If one is missing, send nothing and reply with what is missing.
-- Call website_check_availability for the apartment and dates. If it is free, call website_request_booking with the same details.
+- Call website_request_booking at once with those details: it checks the stay itself. If it refuses because the apartment is full, call website_check_availability for the same dates and reply with what is free instead.
 - The browser asks the visitor to confirm the request. Do not ask for confirmation.
 - Reply in short plain text, in the language of the request: the request code, apartment, dates, guests and total, and that reception calls back to confirm; or why nothing was sent.
 Do not call render_cruse.

@@ -33,7 +33,7 @@ https://wadi-lulu-dental.vercel.app/ (clinic). All three pass the official Stage
 | Public, CORS-enabled `agent-manifest.json` listing each network with `name`, `front_man`, `hocon`, router metadata and peer policy (§3.3) | `src/<site>/agent-manifest.json`; CORS in the generated `_headers` / `vercel.json` |
 | Resolved, data-only network definition in the Neuro SAN HOCON data model, published as JSON (§2, §2.2) | `src/<site>/<network>.hocon` → `dist/<env>/<site>/<network>.network.json` (built with the challenge repo's own `build_network.mjs`) |
 | `links.json` peer-link map (§3.3) | `src/<site>/links.json` |
-| A runtime that runs the network in the browser (§3) | `src/runtime/` — the challenge repo's reference runtime (nsdeploy-based), copied unchanged into every site |
+| A runtime that runs the network in the browser (§3) | `src/runtime/` — the challenge repo's reference runtime (nsdeploy-based), copied into every site; one line changed, the default Google AI Studio model (`src/runtime/CHANGES-wadi.md`) |
 | An interface for users to talk to the network | The assistant section of each `index.html` (chat, "Agents working for you" panel), mounted by `src/shared/assistant-mount.js` |
 | An interface to configure the LLM and key (BYOK, §4) | The runtime's "⚙ AI model settings" panel under each chat; `llm_router.byok_router` in each manifest |
 | Grounded capabilities: registered local site actions with name, purpose, JSON Schema, effect and handler (§2.1, §3.1, §6) | `src/<site>/site-actions.js` (wrapping the same page methods the page's own buttons use) |
@@ -89,12 +89,14 @@ All run on Windows 11 with Node 24 and Chrome 159, one browser at a time.
 | --- | --- | --- |
 | Challenge repo's build validation (parser, validator, manifest, bridge, partner URLs) | `node tools/build.mjs local` and `prod` | 3/3 sites: no errors, no warnings |
 | **Official Stage 1 conformance check** (files + page check in headless Chrome, scripted model) | `node tools/conformance.mjs` | **hotel PASS, clinic PASS, concierge PASS** locally (P2 skipped: no key) — reports in `reports/` |
-| Official check on the **live** hotel (https, Vercel headers and CSP) | `check_site.mjs https://wadi-yasmina-suites.vercel.app/` | **PASS**, no warnings (P2 skipped: no key) — `reports/conformance-live-hotel.txt` |
+| Official check on the **live** sites (https, Vercel headers and CSP) | `node tools/conformance.mjs --env prod` | **hotel PASS, clinic PASS, concierge PASS**, no warnings (P2 skipped: no key) — `reports/conformance-live-*.txt` |
 | Node unit/integration tests (real runtime, scripted model) | `npm test` | 25/25 pass |
 | Browser smoke test (boot, CSP, console, EN/AR/mobile screenshots) | `node tools/smoke.mjs` | 3/3 boot with no console errors under the generated CSP (local variant) |
 | End-to-end cross-site test (scripted model, everything else real) | `node tools/e2e.mjs` | PASS: concierge → consent cards → hotel + clinic networks run in the concierge page via their bridges → plan on page → booking in the hotel's own window → request appears on the hotel site → Arabic chat + Arabic confirmation dialog on the hotel site; the key never reached a partner site |
 
-`node tools/e2e.mjs --env prod --only hotel` also passes on the live hotel. To try a real model
+`node tools/e2e.mjs --env prod` passes on the three live sites too. A concierge plan takes 7
+model requests (concierge 3, hotel 2, clinic 2), and only **5 in sequence**: the first reply
+makes all its calls at once, and the two partner networks then run in parallel. To try a real model
 headlessly with a free key (Google AI Studio, Groq, OpenRouter…), see "Try a real model" in
 `DEPLOY.md` and `tools/real-model-check.mjs`.
 
@@ -105,7 +107,7 @@ The scripted model in `tools/e2e.mjs` stands in for the AI provider (its replies
 
 ```text
 src/
-  runtime/            reference browser runtime (Apache-2.0), copied unchanged into each site
+  runtime/            reference browser runtime (Apache-2.0), copied into each site (one change: CHANGES-wadi.md)
   shared/             bilingual helpers, base.css, assistant mount, partner write window
   hotel/              Yasmina Garden Suites: index.html, js/ (data, store, page, instant answers),
                       site-actions.js, site.js, bridge/bridge-actions.js, yasmina_suites.hocon,
@@ -118,7 +120,7 @@ tools/
   serve.mjs           local server that applies each site's _headers
   conformance.mjs     runs the official check_site.mjs on the three local sites
   smoke.mjs, e2e.mjs  headless-Chrome tests and screenshots (e2e: --env prod for the live sites)
-  real-model-check.mjs  one site with a real model, key from REAL_LLM_KEY (never printed)
+  real-model-check.mjs  one site with a real model, key from REAL_LLM_KEY or .env.local (never printed)
   fetch-agentic-web.mjs  clones the challenge repo into vendor/
 tests/                Node tests (node --test)
 sites.config.json     the three origins for "local", "prod" (Vercel) and "cloudflare"
@@ -147,6 +149,23 @@ reports/              official conformance reports
 - **Zero cost.** Static files only; no server, no paid API. The visitor (or judge) brings the
   key; the site never pays for or sees model calls.
 
+## Speed: fitting a multi-site message in 90 seconds
+
+The runtime gives each visitor message 90 seconds, partner networks included. A thinking
+model on a free tier can spend that on a two-partner plan, so:
+
+- **Fewer steps in sequence.** The page adds today's date to the front agent's prompt (one
+  line, `src/shared/assistant-mount.js`), so no read is needed just to learn the date. The
+  concierge makes all its first calls in one reply (its plan read and both partners), which
+  the runtime runs in parallel. Partner front agents answer another site's question with one
+  read: `check_availability` and `find_open_slots` return the prices, terms and link an
+  answer needs. The booking specialists send the request at once (the site checks it) instead
+  of checking first. `max_steps` is 8.
+- **A faster default for free Gemini keys.** A Google AI Studio key now defaults to
+  `gemini-3.5-flash-lite` (Google's fastest stable Flash-Lite) instead of `gemini-3.8-flash`.
+- **A useful message if time still runs out.** The chat adds a tip in English and Arabic:
+  set the model to `gemini-3.5-flash-lite`, or use a free Groq key (fastest).
+
 ## Known limits
 
 - Requests are saved in the visitor's browser (localStorage); a real business would send
@@ -156,8 +175,9 @@ reports/              official conformance reports
 - In the reference runtime, actions marked `write` (filling a form, writing the plan) run
   without a dialog; only `irreversible` ones ask first. The spec asks for a preview of writes
   too; these writes only change what the visitor sees and can redo.
-- Partner calls are limited by the runtime to 4 per message, 1 per partner and 90 seconds;
-  a slow model may run out of time on a big plan — ask in two steps.
+- Partner calls are limited by the runtime to 4 per message, 1 per partner and 90 seconds.
+  The networks are tuned for that (see "Speed" below); a slow model can still run out of
+  time, and the chat then suggests a faster one.
 - The LLM provider must allow browser (CORS) calls.
 
 ## License

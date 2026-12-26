@@ -72,7 +72,7 @@ class SiteActions {
   static slotsAction() {
     return {
       name: "find_open_slots",
-      description: "Find the open start times for one service on a date, or on up to 7 days from that date. Changes nothing on the page. Closed days and dates outside the request window come back with the reason.",
+      description: "Find the open start times for one service on a date, or on up to 7 days from that date, with its price and length and the clinic's hours, payment and arrival terms: enough to answer in one call. Changes nothing on the page. Closed days and dates outside the request window come back with the reason.",
       effect: "read",
       inputSchema: {
         type: "object",

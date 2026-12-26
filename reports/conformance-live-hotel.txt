@@ -73,11 +73,11 @@ PASS    F1 files.secrets: No API key in the public files (§4)
 PASS    R1 runtime.reference: How the reference runtime would run the network (not a spec rule)
           The reference runtime loads it and starts at the front agent.
 
-Page check: https://wadi-yasmina-suites.vercel.app/ (Chrome/159.0.8154.108, the reference layout)
+Page check: https://wadi-yasmina-suites.vercel.app/ (Chrome/159.0.8154.108, the generic search)
 PASS    P1 page.runs: The page runs its published network on a model (§3, §6)
           The page made 9 model requests for api.otari.ai with the instructions of yasmina_assistant, yasmina_bookings, and it ran the tool the check asked for. The check's script stood in for the model.
-          INFO: The check drove the page with the reference runtime's layout.
-          INFO: The check typed its key in the AI model settings, as a visitor would.
+          INFO: The check drove the page with its generic search.
+          INFO: The check typed its key in the key field its search found, as a visitor would.
 INFO    P2 page.model: A real model accepts the page's request (§3, §6)
           The check skipped the real model request, since CONFORMANCE_OTARI_API_KEY is not set, so it didn't confirm that Otari accepts the page's requests.
 PASS    P3 page.grounded: The agents call a grounded capability (§6)

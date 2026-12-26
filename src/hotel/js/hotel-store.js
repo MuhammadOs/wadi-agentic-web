@@ -172,7 +172,7 @@ export class HotelStore {
       guests: args.guests,
       nightly: nightly,
       total: money(total),
-      payment: "Pay at reception on arrival. Free cancellation up to 48 hours before arrival.",
+      stayTerms: HotelStore.stayTerms(),
     };
   }
 
@@ -191,8 +191,8 @@ export class HotelStore {
     for (const unit of HotelData.UNITS) {
       const quote = this.quote({ ...args, unitId: unit.id });
       results.push(quote.ok
-        ? { unitId: unit.id, unit: unit.name, available: true, maxGuests: unit.maxGuests, total: quote.total }
-        : { unitId: unit.id, unit: unit.name, available: false, maxGuests: unit.maxGuests, why: quote.reason, whyAr: quote.reasonAr });
+        ? { unitId: unit.id, unit: unit.name, beds: unit.beds.en, available: true, maxGuests: unit.maxGuests, total: quote.total }
+        : { unitId: unit.id, unit: unit.name, beds: unit.beds.en, available: false, maxGuests: unit.maxGuests, why: quote.reason, whyAr: quote.reasonAr });
     }
     return {
       ok: true,
@@ -201,6 +201,22 @@ export class HotelStore {
       nights: dates.nights,
       guests: args.guests,
       results: results,
+      stayTerms: HotelStore.stayTerms(),
+    };
+  }
+
+  /**
+   * The terms an answer about a stay needs, so one availability check is enough to answer.
+   *
+   * :return: Check-in and check-out times, payment and cancellation, in English.
+   */
+  static stayTerms() {
+    return {
+      checkInFrom: HotelData.RULES.checkInFrom,
+      checkOutBy: HotelData.RULES.checkOutBy,
+      payment: "Pay at reception on arrival, cash or card; nothing is charged online.",
+      cancellation: "Free cancellation up to 48 hours before arrival; later, the first night is charged.",
+      confirmation: "A booking request is confirmed by reception's call-back within 3 hours.",
     };
   }
 

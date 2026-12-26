@@ -109,6 +109,12 @@ cross-site flow. Hosting is static and free; the site owner pays nothing for mod
   syntax for an IPv6 loopback origin during local testing.
 - **Cross-site writes without leaking personal data.** Bookings had to happen on the
   partner's own origin, with the partner's own rules, and return only a reference.
+- **Ninety seconds for two businesses.** The runtime gives each message 90 seconds, partner
+  networks included, and a first real test on a free Gemini key ran out of time. We cut the
+  plan to five model calls in sequence (the first reply makes all its calls at once, the two
+  partner networks run in parallel, each partner answers with one read), gave the front agent
+  today's date from the page, and made the fastest Flash-Lite model the default for free
+  Gemini keys.
 - **Honest outcomes.** A request is not a booking: every reply says reception or the clinic
   calls back to confirm, and the agents report refusals from the site's own rules instead of
   improvising.

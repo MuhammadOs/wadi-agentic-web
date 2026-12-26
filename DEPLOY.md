@@ -117,7 +117,7 @@ provider and model itself:
 
 | Provider | Free? | Get a key | Model it fills in |
 | --- | --- | --- | --- |
-| Google AI Studio (Gemini) | Free tier | https://aistudio.google.com/apikey | `models/gemini-3.8-flash` |
+| Google AI Studio (Gemini) | Free tier | https://aistudio.google.com/apikey | `models/gemini-3.5-flash-lite` (this project's default; was `gemini-3.8-flash`) |
 | Groq | Free tier | https://console.groq.com/keys | `openai/gpt-oss-120b` |
 | OpenRouter | Free `:free` models (20/min, 50/day without credits); **Connect with OpenRouter** button, nothing to paste | https://openrouter.ai/settings/keys | `google/gemma-4-31b-it:free` |
 | Hosted Otari (the sites' default) | Free credits for the first 100 hackathon registrants | https://otari.ai (or **Connect with Otari**) | `alibaba/qwen3.8-flash` |
@@ -129,6 +129,11 @@ the same thing headlessly (it never books anything and never prints the key):
 ```shell
 REAL_LLM_KEY=<key> node tools/real-model-check.mjs --site concierge     # or hotel, clinic; --env local
 ```
+
+Or put the key in `.env.local` in the project root (gitignored), one line:
+`REAL_LLM_KEY=<key>`, and run `node tools/real-model-check.mjs --site concierge --env local`.
+`--list-models` prints the provider's Flash/Lite models for the key; `--model <id>` tries
+another model. Each turn's time is printed; a turn that runs out of time fails the run.
 
 Use a key with a spending limit, and delete the saved setup in the panel afterwards.
 

@@ -196,7 +196,21 @@ export class ClinicStore {
     if (days === 1 && !result[0].times.length && result[0].why) {
       return refuse("date", result[0].why, result[0].whyAr);
     }
-    return { ok: true, service: service.name, minutes: service.minutes, price: ClinicStore.priceText(service), days: result };
+    return { ok: true, service: service.name, minutes: service.minutes, price: ClinicStore.priceText(service), days: result, visitTerms: ClinicStore.visitTerms() };
+  }
+
+  /**
+   * The terms an answer about a visit needs, so one slot search is enough to answer.
+   *
+   * :return: Hours, payment, arrival and confirmation, in English.
+   */
+  static visitTerms() {
+    return {
+      hours: `Saturday to Thursday, ${ClinicData.HOURS.open} to ${ClinicData.HOURS.close}; closed on Fridays.`,
+      payment: "Pay at the clinic, cash or card; no insurance billing, nothing charged online.",
+      arrival: "Arrive 10 minutes early and bring any previous X-rays.",
+      confirmation: "A request is confirmed by the clinic's call-back.",
+    };
   }
 
   /**

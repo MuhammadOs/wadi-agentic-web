@@ -54,7 +54,7 @@ class BridgeActions {
   static slotsAction() {
     return {
       name: "find_open_slots",
-      description: "Find the open start times for one service on a date, or on up to 7 days from that date. Changes nothing. Closed days and dates outside the request window come back with the reason.",
+      description: "Find the open start times for one service on a date, or on up to 7 days from that date, with its price and length, the clinic's hours, payment and arrival terms and its link: enough to answer in one call. Changes nothing. Closed days and dates outside the request window come back with the reason.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.EVERY_SITE,
@@ -68,7 +68,7 @@ class BridgeActions {
           days: { type: "integer", minimum: 1, maximum: 7, description: "How many days to look at from date. Leave out for one day." },
         },
       },
-      execute: (args) => new ClinicStore().findSlots(args),
+      execute: (args) => ({ ...new ClinicStore().findSlots(args), siteLink: new URL("../", import.meta.url).href }),
     };
   }
 

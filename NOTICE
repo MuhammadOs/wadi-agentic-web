@@ -1,0 +1,19 @@
+Third-party code in this repository
+===================================
+
+src/runtime/  (copied unchanged into each site's runtime/ by tools/build.mjs)
+  The browser runtime from the agentify-website skill of
+  https://github.com/cognizant-ai-labs/agentic-web (commit 3655714), itself a patched
+  copy of nsdeploy's runtime. Copyright Cognizant. Licensed under the Apache License 2.0;
+  see src/runtime/LICENSE.txt.
+
+src/shared/assistant-mount.js, src/shared/write-window.js, tests/helpers.mjs (ScriptedModel)
+  Adapted from the agentify-website skill's templates (site.js, bridge/write-window.js,
+  tests/scripted_model.mjs) in https://github.com/cognizant-ai-labs/agentic-web,
+  Apache License 2.0. Changes: bilingual (English/Arabic) words, one shared module for
+  several sites, a generic config-driven write window.
+
+The generated files in dist/ (bridge/action-bridge.html, .well-known/*, agent-mcp.json,
+<network>.network.json) are written by that repository's build_network.mjs.
+
+Everything else is original work under the MIT License (see LICENSE).

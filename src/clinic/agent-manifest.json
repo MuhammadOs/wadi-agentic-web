@@ -1,0 +1,83 @@
+{
+  "brand": "Lulu Dental Clinic Assistant",
+  "networks": [
+    {
+      "name": "lulu_dental",
+      "front_man": "lulu_assistant",
+      "hocon": "./lulu_dental.network.json",
+      "description": "Ask about Lulu Dental Clinic's services, prices and hours in English or Arabic, find an open appointment time, fill in the appointment form and send an appointment request.",
+      "tags": [
+        "agentified-website",
+        "dental-clinic",
+        "bilingual-ar-en"
+      ],
+      "sample_queries": [
+        "How much is a scaling and polishing, and how long does it take?",
+        "When can I come for an implant consultation in the next three days?",
+        "Put a check-up next Monday at the earliest open time in the appointment form.",
+        "Send an appointment request for a check-up the day after tomorrow at the first open time. I'm Omar Fathy, phone 0111 555 0123.",
+        "عايز أعمل تنظيف أسنان الأسبوع الجاي، إيه المواعيد المتاحة؟",
+        "My gum is swollen. Which antibiotic should I take?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no partner sites. Other agent sites may call this network: its bridge shares two public reads with every site and an appointment window with the Wadi Al-Noor Concierge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "lulu_dental",
+    "front_man": "lulu_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "lulu_dental",
+        "front_man": "lulu_assistant",
+        "aliases": [
+          "lulu_dental",
+          "lulu_assistant"
+        ],
+        "url": "lulu_dental"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_clinic_info",
+      "find_open_slots",
+      "fill_appointment_form",
+      "request_appointment",
+      "book_appointment"
+    ]
+  }
+}

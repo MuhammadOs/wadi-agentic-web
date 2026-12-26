@@ -1,0 +1,83 @@
+{
+  "brand": "Yasmina Garden Suites Assistant",
+  "networks": [
+    {
+      "name": "yasmina_suites",
+      "front_man": "yasmina_assistant",
+      "hocon": "./yasmina_suites.network.json",
+      "description": "Ask about Yasmina Garden Suites' apartments, prices and house rules in English or Arabic, check free dates, fill in the booking form and send a booking request.",
+      "tags": [
+        "agentified-website",
+        "hotel-apartments",
+        "bilingual-ar-en"
+      ],
+      "sample_queries": [
+        "Which apartment fits a family of five, and what does it cost per night?",
+        "Is anything free for two guests for three nights starting two weeks from today? What would each cost?",
+        "Put the One-Bedroom Apartment in the booking form for two guests for two nights starting ten days from today.",
+        "Send a booking request for the Garden Studio for two guests for two nights starting three weeks from today. I'm Sara Adel, phone 0100 555 0199.",
+        "هل توجد شقة متاحة لشخصين لمدة ليلتين بعد أسبوعين من اليوم؟ وكم السعر؟",
+        "Can you arrange an airport pickup and take my deposit online?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no partner sites. Other agent sites may call this network: its bridge shares two public reads with every site and a booking window with the Wadi Al-Noor Concierge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "yasmina_suites",
+    "front_man": "yasmina_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#9a3412"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "yasmina_suites",
+        "front_man": "yasmina_assistant",
+        "aliases": [
+          "yasmina_suites",
+          "yasmina_assistant"
+        ],
+        "url": "yasmina_suites"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_hotel_info",
+      "check_availability",
+      "fill_booking_form",
+      "request_booking",
+      "book_stay"
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "brand": "Wadi Al-Noor Concierge",
+  "networks": [
+    {
+      "name": "wadi_concierge",
+      "front_man": "concierge_assistant",
+      "hocon": "./wadi_concierge.network.json",
+      "description": "Plan a visit to Wadi Al-Noor in English or Arabic: the concierge asks Yasmina Garden Suites and Lulu Dental Clinic's own agents, after you allow each one, and puts a day-by-day plan on the page.",
+      "tags": [
+        "agentified-website",
+        "concierge",
+        "multi-site",
+        "bilingual-ar-en"
+      ],
+      "sample_queries": [
+        "I need an implant consultation and two nights nearby for two people, starting two weeks from today. Plan it.",
+        "What does a whitening session cost, and which apartment is cheapest for one person?",
+        "جاي وادي النور أعمل تنظيف أسنان، ومحتاج شقة لشخصين ليلتين بعد أسبوع من النهارده. رتّبلي الزيارة.",
+        "Is the clinic open on Friday, and what time is check-in at Yasmina Garden Suites?",
+        "Can you book my flight and a taxi from the airport?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "__HOTEL_ORIGIN__",
+    "__CLINIC_ORIGIN__"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "wadi_concierge",
+    "front_man": "concierge_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#4338ca"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "wadi_concierge",
+        "front_man": "concierge_assistant",
+        "aliases": [
+          "wadi_concierge",
+          "concierge_assistant"
+        ],
+        "url": "wadi_concierge"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_trip_plan",
+      "set_trip_plan"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+/* Wadi Al-Noor Concierge: indigo. White text on --c and --c-dark passes 4.5:1. */
+:root { --c: #4338ca; --c-dark: #3730a3; --soft: #eef2ff; }
+
+/* The trip plan timeline */
+#plan { display: grid; gap: 14px; }
+.plan-day { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+.plan-day h3 { font-size: 16px; color: var(--c-dark); margin-bottom: 8px; }
+.plan-items { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.plan-items li { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: start; border-inline-start: 4px solid var(--c); padding-inline-start: 10px; }
+.plan-items li.src-yasmina_suites { border-color: #9a3412; }
+.plan-items li.src-lulu_dental { border-color: #0f766e; }
+.plan-time { font-family: ui-monospace, Consolas, monospace; font-weight: 700; }
+.plan-body { display: grid; gap: 2px; }
+.plan-src { font-size: 12px; color: var(--mute); background: var(--bg2); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.flow { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; }
+.flow .node { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; text-align: center; font-weight: 700; }
+.flow .arrow { font-size: 26px; color: var(--c); }
+.explored { font-size: 14px; display: grid; gap: 4px; margin-top: 10px; }
+.explored code { direction: ltr; unicode-bidi: isolate; }
+@media (max-width: 640px) { .plan-items li { grid-template-columns: 48px 1fr; } .plan-src { grid-column: 2; justify-self: start; } }

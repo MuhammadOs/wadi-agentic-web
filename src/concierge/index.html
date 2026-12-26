@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wadi Al-Noor Concierge · كونسيرج وادي النور — open agentic website (demo)</title>
+<meta name="description" content="A concierge whose agent calls the agent networks of a hotel and a dental clinic, in your browser, after you allow each one. An Open Agentic Web demo.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="theme.css">
+<script src="shared/lang-boot.js"></script>
+<script type="module" src="js/page.js"></script>
+<script type="module" src="js/quick.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="ar" lang="ar">انتقل إلى المحتوى</span></a>
+<div class="demo">
+  <span data-l="en">An Open Agentic Web demo. Wadi Al-Noor and its businesses are fictional; plans and requests stay in your browser.</span>
+  <span data-l="ar" lang="ar">عرض تجريبي للويب الوكيلي المفتوح. وادي النور وأنشطته التجارية خيالية؛ والخطط والطلبات تبقى في متصفحك.</span>
+</div>
+<header class="site"><div class="wrap">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.5 5.5-2.5 6.5-6.5 2.5 2.5-6.5zM12 10.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg></div>
+  <div class="brand"><span data-l="en">Wadi Al-Noor Concierge</span><span data-l="ar" lang="ar">كونسيرج وادي النور</span></div>
+  <nav aria-label="Main">
+    <a href="#how"><span data-l="en">How it works</span><span data-l="ar" lang="ar">كيف يعمل</span></a>
+    <a href="#partners-s"><span data-l="en">Partner sites</span><span data-l="ar" lang="ar">المواقع الشريكة</span></a>
+    <a href="#assistant"><span data-l="en">Plan with the AI</span><span data-l="ar" lang="ar">خطّط مع المساعد</span></a>
+    <a href="#trip"><span data-l="en">Your plan</span><span data-l="ar" lang="ar">خطتك</span></a>
+    <a href="#for-agents"><span data-l="en">For agents</span><span data-l="ar" lang="ar">للوكلاء</span></a>
+  </nav>
+  <button type="button" class="lang-switch" data-lang-switch><span data-l="en" lang="ar">العربية</span><span data-l="ar">English</span></button>
+</div></header>
+
+<main id="main">
+<div class="hero"><div class="wrap">
+  <div>
+    <span class="kicker"><span data-l="en">Visit planning · Wadi Al-Noor</span><span data-l="ar" lang="ar">تخطيط الزيارات · وادي النور</span></span>
+    <h1><span data-l="en">One chat, two local businesses' own agents</span><span data-l="ar" lang="ar">محادثة واحدة، ووكلاء نشاطين تجاريين محليين</span></h1>
+    <p class="tag"><span data-l="en">Coming for a dental visit? We plan the appointment and the stay together.</span><span data-l="ar" lang="ar">قادم لزيارة طبيب الأسنان؟ نخطط الموعد والإقامة معاً.</span></p>
+    <p class="sub"><span data-l="en">Our concierge doesn't scrape anyone. It asks each business's own published agent network — the hotel's and the clinic's — running in your browser on your AI key, only after you allow each site.</span><span data-l="ar" lang="ar">الكونسيرج لا ينسخ بيانات أحد. بل يسأل شبكة الوكلاء المنشورة لكل نشاط — الفندق والعيادة — والتي تعمل في متصفحك وبمفتاحك، وذلك فقط بعد موافقتك على كل موقع.</span></p>
+    <div class="ctas">
+      <a class="btn p" href="#assistant"><span data-l="en">Plan my visit</span><span data-l="ar" lang="ar">خطّط زيارتي</span></a>
+      <a class="btn o" href="#partners-s"><span data-l="en">See the partner sites</span><span data-l="ar" lang="ar">المواقع الشريكة</span></a>
+    </div>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.5 5.5-2.5 6.5-6.5 2.5 2.5-6.5zM12 10.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>
+    <div class="agent-badge"><span data-l="en">Calls 2 partner agent networks</span><span data-l="ar" lang="ar">يستدعي شبكتي وكلاء شريكتين</span></div>
+  </div>
+</div></div>
+
+<section class="block" id="how" aria-labelledby="how-h"><div class="wrap">
+  <h2 id="how-h"><span data-l="en">How it works</span><span data-l="ar" lang="ar">كيف يعمل</span></h2>
+  <p class="lead"><span data-l="en">Each site publishes its own agents as data (an agent-manifest.json and a network file). The concierge's agent hands parts of your request to the partner networks; your browser runs them, with your key, after you allow each site on a card.</span><span data-l="ar" lang="ar">ينشر كل موقع وكلاءه كبيانات (ملف agent-manifest.json وملف الشبكة). يسلّم وكيل الكونسيرج أجزاء من طلبك إلى شبكات الشركاء؛ ويشغّلها متصفحك بمفتاحك، بعد موافقتك على كل موقع في بطاقة.</span></p>
+  <div class="flow">
+    <div class="node"><span data-l="en">You + concierge_assistant</span><span data-l="ar" lang="ar">أنت + concierge_assistant</span></div>
+    <div class="arrow" aria-hidden="true">⇄</div>
+    <div class="node"><span data-l="en">yasmina_suites · lulu_dental</span><span data-l="ar" lang="ar">yasmina_suites · lulu_dental</span><br><small style="font-weight:400"><span data-l="en">partner networks, run in your browser</span><span data-l="ar" lang="ar">شبكات شريكة تعمل في متصفحك</span></small></div>
+  </div>
+</div></section>
+
+<section class="block alt" id="partners-s" aria-labelledby="partners-h"><div class="wrap">
+  <h2 id="partners-h"><span data-l="en">Partner agent sites</span><span data-l="ar" lang="ar">مواقع الوكلاء الشريكة</span></h2>
+  <p class="lead"><span data-l="en">Look up what each partner publishes: this reads their public agent files (no key, no cookies) when you press the button.</span><span data-l="ar" lang="ar">اطّلع على ما ينشره كل شريك: يقرأ هذا الزر ملفات الوكلاء العامة الخاصة بهم (بدون مفتاح أو ملفات تعريف) عند الضغط عليه.</span></p>
+  <div class="grid" id="partners"></div>
+  <p style="margin-top:16px"><button type="button" class="btn s" id="explore"><span data-l="en">Look up their published agent networks</span><span data-l="ar" lang="ar">اعرض شبكات الوكلاء المنشورة لديهم</span></button></p>
+</div></section>
+
+<section class="block" id="assistant" aria-labelledby="assistant-heading"><div class="wrap">
+  <h2 id="assistant-heading"><span data-l="en">Plan your visit with the concierge</span><span data-l="ar" lang="ar">خطّط زيارتك مع الكونسيرج</span></h2>
+  <p><span data-l="en">Tell the concierge why you are coming and when. It asks the hotel and the clinic for prices, free dates and open times, and writes your plan below. To book, the partner opens its own window, where you confirm and type your details.</span><span data-l="ar" lang="ar">أخبر الكونسيرج بسبب زيارتك وموعدها. سيسأل الفندق والعيادة عن الأسعار والتواريخ والأوقات المتاحة، ويكتب خطتك بالأسفل. للحجز، يفتح الشريك نافذته الخاصة حيث تؤكد وتكتب بياناتك.</span></p>
+  <p class="assistant-note"><span data-l="en">Your messages go to the AI provider you choose in the settings below, with your own key; partner networks run on that same key, and partner sites never receive it. Each partner contact needs your OK on a card first.</span><span data-l="ar" lang="ar">تُرسل رسائلك إلى مزوّد الذكاء الاصطناعي الذي تختاره في الإعدادات أدناه بمفتاحك؛ وتعمل شبكات الشركاء بالمفتاح نفسه دون أن تستلمه مواقعهم. وكل تواصل مع شريك يحتاج موافقتك على بطاقة أولاً.</span></p>
+  <p id="assistant-status" role="status"><span data-l="en">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</span><span data-l="ar" lang="ar">جارٍ توصيل المساعد… إذا بقيت هذه الرسالة فقد تعذّر تحميله، وما زال بإمكانك استخدام الصفحة مباشرة.</span></p>
+  <div class="assistant-layout">
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+    <aside class="quick" id="quick" aria-labelledby="quick-h">
+      <h3 id="quick-h"><span data-l="en">Instant answers — no AI key needed</span><span data-l="ar" lang="ar">إجابات فورية — بدون مفتاح ذكاء اصطناعي</span></h3>
+      <p class="hint"><span data-l="en">Rule-based help while you set up a key.</span><span data-l="ar" lang="ar">مساعدة مبنية على قواعد ريثما تجهّز مفتاحك.</span></p>
+      <div class="qbtns">
+        <button type="button" data-q="partners"><span data-l="en">Partner sites</span><span data-l="ar" lang="ar">المواقع الشريكة</span></button>
+        <button type="button" data-q="how"><span data-l="en">How cross-site agents work</span><span data-l="ar" lang="ar">كيف يتعاون الوكلاء</span></button>
+        <button type="button" data-q="examples"><span data-l="en">Example requests</span><span data-l="ar" lang="ar">أمثلة طلبات</span></button>
+      </div>
+      <div class="qrow">
+        <div class="two">
+          <label for="q-date"><span data-l="en">Arrival</span><span data-l="ar" lang="ar">الوصول</span><input id="q-date" type="date"></label>
+          <label for="q-nights"><span data-l="en">Nights</span><span data-l="ar" lang="ar">ليالٍ</span><select id="q-nights"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        </div>
+        <button type="button" class="btn s" id="q-go"><span data-l="en">Draft plan</span><span data-l="ar" lang="ar">مسودة خطة</span></button>
+      </div>
+      <div class="qanswer" aria-live="polite"><span data-l="en">Pick a topic above.</span><span data-l="ar" lang="ar">اختر موضوعاً من الأعلى.</span></div>
+    </aside>
+  </div>
+</div></section>
+
+<section class="block alt" id="trip" aria-labelledby="trip-h"><div class="wrap">
+  <h2 id="trip-h"><span data-l="en">Your plan</span><span data-l="ar" lang="ar">خطتك</span></h2>
+  <p class="lead"><span data-l="en">Kept in this browser only. Prices and times come from the partners' own agents; bookings are requests until the hotel or clinic calls you.</span><span data-l="ar" lang="ar">محفوظة في هذا المتصفح فقط. الأسعار والأوقات من وكلاء الشركاء أنفسهم؛ والحجوزات طلبات حتى يتصل بك الفندق أو العيادة.</span></p>
+  <div id="plan" aria-live="polite"></div>
+  <p style="margin-top:14px"><button type="button" class="btn o" id="plan-clear"><span data-l="en">Clear the plan</span><span data-l="ar" lang="ar">امسح الخطة</span></button></p>
+</div></section>
+
+<section class="block" id="for-agents" aria-labelledby="agents-h"><div class="wrap">
+  <h2 id="agents-h"><span data-l="en">For other agent sites</span><span data-l="ar" lang="ar">لمواقع الوكلاء الأخرى</span></h2>
+  <p class="lead"><span data-l="en">The concierge is an open agentic website too: other agent sites may call its network, which then asks its own partners (each with its own card for their visitor).</span><span data-l="ar" lang="ar">الكونسيرج موقع وكيلي مفتوح أيضاً: يمكن لمواقع الوكلاء الأخرى استدعاء شبكته، والتي تسأل بدورها شركاءها (ولكل منهم بطاقة موافقة لزائرهم).</span></p>
+  <div class="panel agents-box">
+    <dl>
+      <dt><span data-l="en">Network URL</span><span data-l="ar" lang="ar">رابط الشبكة</span></dt><dd><code>__CONCIERGE_ORIGIN__/wadi_concierge</code></dd>
+      <dt><span data-l="en">Manifest</span><span data-l="ar" lang="ar">ملف التعريف</span></dt><dd><a href="agent-manifest.json"><code>agent-manifest.json</code></a></dd>
+      <dt><span data-l="en">Network file</span><span data-l="ar" lang="ar">ملف الشبكة</span></dt><dd><a href="wadi_concierge.network.json"><code>wadi_concierge.network.json</code></a></dd>
+      <dt><span data-l="en">Calls</span><span data-l="ar" lang="ar">يستدعي</span></dt><dd><code>__HOTEL_ORIGIN__/yasmina_suites</code><br><code>__CLINIC_ORIGIN__/lulu_dental</code></dd>
+      <dt><span data-l="en">Peer policy</span><span data-l="ar" lang="ar">سياسة الشركاء</span></dt><dd><span data-l="en">closed: only the two origins above, each after the visitor agrees</span><span data-l="ar" lang="ar">مغلقة: الموقعان أعلاه فقط، وكلٌ بعد موافقة الزائر</span></dd>
+    </dl>
+  </div>
+</div></section>
+</main>
+
+<footer class="site"><div class="wrap">
+  <div><b style="color:#fff"><span data-l="en">Wadi Al-Noor Concierge</span><span data-l="ar" lang="ar">كونسيرج وادي النور</span></b><br><span data-l="en">A fictional service. Open source (MIT); runtime from cognizant-ai-labs/agentic-web (Apache-2.0).</span><span data-l="ar" lang="ar">خدمة خيالية. مفتوح المصدر (MIT)؛ وبيئة التشغيل من cognizant-ai-labs/agentic-web (Apache-2.0).</span></div>
+  <div><a href="__HOTEL_ORIGIN__/"><span data-l="en">Yasmina Garden Suites</span><span data-l="ar" lang="ar">أجنحة حديقة ياسمينة</span></a> · <a href="__CLINIC_ORIGIN__/"><span data-l="en">Lulu Dental Clinic</span><span data-l="ar" lang="ar">عيادة لؤلؤة لطب الأسنان</span></a></div>
+</div></footer>
+</body>
+</html>

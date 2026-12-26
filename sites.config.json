@@ -1,0 +1,20 @@
+{
+  "_comment": "Origins of the three sites. 'local' is for this computer (three host names, so their storage and key cookies stay apart). 'prod' must match where you deploy; change it, then run: node tools/build.mjs prod",
+  "sites": {
+    "hotel": { "folder": "hotel", "network": "yasmina_suites", "token": "__HOTEL_ORIGIN__" },
+    "clinic": { "folder": "clinic", "network": "lulu_dental", "token": "__CLINIC_ORIGIN__" },
+    "concierge": { "folder": "concierge", "network": "wadi_concierge", "token": "__CONCIERGE_ORIGIN__" }
+  },
+  "envs": {
+    "local": {
+      "hotel": "http://127.0.0.1:8080",
+      "clinic": "http://localhost:8081",
+      "concierge": "http://[::1]:8083"
+    },
+    "prod": {
+      "hotel": "https://yasmina-suites.pages.dev",
+      "clinic": "https://lulu-dental.pages.dev",
+      "concierge": "https://wadi-concierge.pages.dev"
+    }
+  }
+}

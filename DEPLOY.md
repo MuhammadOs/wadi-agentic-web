@@ -9,8 +9,8 @@ Everything below fits free plans, and no key or secret is needed anywhere in thi
 | Site | Vercel project | Address | Status |
 | --- | --- | --- | --- |
 | Hotel | `wadi-yasmina-suites` | https://wadi-yasmina-suites.vercel.app/ | **Live.** Official check: PASS (`reports/conformance-live-hotel.txt`) |
-| Clinic | `wadi-lulu-dental` | https://wadi-lulu-dental.vercel.app/ (planned) | Not deployed yet |
-| Concierge | `wadi-concierge` | https://wadi-concierge.vercel.app/ (planned) | Not deployed yet |
+| Clinic | `wadi-lulu-dental` | https://wadi-lulu-dental.vercel.app/ | **Live.** Official check: PASS (`reports/conformance-live-clinic.txt`) |
+| Concierge | `wadi-concierge` | https://wadi-concierge.vercel.app/ | **Live.** Official check: PASS (`reports/conformance-live-concierge.txt`); live cross-site e2e: PASS |
 
 The hotel build already names the two planned addresses (its "Around us" links and the
 footer); those links answer 404 until the other two are deployed. Both subdomains were

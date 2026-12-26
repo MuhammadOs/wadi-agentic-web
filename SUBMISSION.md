@@ -16,9 +16,9 @@ your browser, on your key, after you allow each site. Bilingual Arabic/English.
 
 ## Links ("Try it out")
 
-- Concierge (main entry): https://wadi-concierge.vercel.app/ *(planned address — not deployed yet)*
+- Concierge (main entry): https://wadi-concierge.vercel.app/
 - Hotel apartments: https://wadi-yasmina-suites.vercel.app/ *(live)*
-- Dental clinic: https://wadi-lulu-dental.vercel.app/ *(planned address — not deployed yet)*
+- Dental clinic: https://wadi-lulu-dental.vercel.app/
 - Source code (MIT): `<https://github.com/<your-account>/<repo>>`
 - Demo video: `<YouTube link>`
 

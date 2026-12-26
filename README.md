@@ -17,9 +17,8 @@ page's own data, so anyone can try it before setting up a model.
 > Wadi Al-Noor and its businesses are **fictional**. Names, prices, addresses and phone
 > numbers are made up; booking requests are saved only in your browser and nobody calls.
 
-**Live:** https://wadi-yasmina-suites.vercel.app/ (hotel). Planned, not deployed yet:
-https://wadi-lulu-dental.vercel.app/ (clinic), https://wadi-concierge.vercel.app/ (concierge) —
-see `DEPLOY.md`.
+**Live:** https://wadi-concierge.vercel.app/ (concierge), https://wadi-yasmina-suites.vercel.app/ (hotel),
+https://wadi-lulu-dental.vercel.app/ (clinic). All three pass the official Stage 1 check; see `DEPLOY.md`.
 
 | Site | Network URL (local) | Agents | What it can do |
 | --- | --- | --- | --- |

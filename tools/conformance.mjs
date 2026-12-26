@@ -3,6 +3,7 @@
 // at a time, and saves each report in reports/.
 //
 //   node tools/conformance.mjs [hotel|clinic|concierge ...] [--chrome <path>]
+//   node tools/conformance.mjs --env prod [site ...]   # the live https sites
 //
 // No model key is needed: without one the check skips its single real model request and
 // can still PASS. To include it, set a CONFORMANCE_* key variable (see the check's README).
@@ -17,24 +18,27 @@ const CHECK = path.join(ROOT, "vendor", "agentic-web", "conformance", "check_sit
 const args = process.argv.slice(2);
 const chromeFlag = args.indexOf("--chrome");
 const chrome = chromeFlag >= 0 ? args.splice(chromeFlag, 2)[1] : (process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe");
+const envFlag = args.indexOf("--env");
+const env = envFlag >= 0 ? args.splice(envFlag, 2)[1] : "local";
 const config = JSON.parse(await readFile(path.join(ROOT, "sites.config.json"), "utf8"));
 const wanted = args.length ? args : Object.keys(config.sites);
 
 await mkdir(path.join(ROOT, "reports"), { recursive: true });
-const servers = await serveAll("local");
+const servers = env === "local" ? await serveAll("local") : [];
 const results = {};
 try {
   for (const id of wanted) {
-    const url = `${config.envs.local[id]}/`;
-    console.log(`\n### ${id}: node conformance/check_site.mjs ${url} --local-site`);
+    const url = `${config.envs[env][id]}/`;
+    const extra = env === "local" ? ["--local-site"] : [];
+    console.log(`\n### ${id}: node conformance/check_site.mjs ${url} ${extra.join(" ")}`);
     const output = await new Promise((resolve) => {
       let text = "";
-      const child = spawn(process.execPath, [CHECK, url, "--local-site", "--chrome", chrome], { cwd: path.join(ROOT, "vendor", "agentic-web") });
+      const child = spawn(process.execPath, [CHECK, url, ...extra, "--chrome", chrome], { cwd: path.join(ROOT, "vendor", "agentic-web") });
       child.stdout.on("data", (chunk) => { text += chunk; process.stdout.write(chunk); });
       child.stderr.on("data", (chunk) => { text += chunk; process.stderr.write(chunk); });
       child.on("close", (code) => resolve({ text: text, code: code }));
     });
-    await writeFile(path.join(ROOT, "reports", `conformance-${id}.txt`), output.text);
+    await writeFile(path.join(ROOT, "reports", env === "local" ? `conformance-${id}.txt` : `conformance-live-${id}.txt`), output.text);
     const line = output.text.split("\n").filter((entry) => entry.startsWith("Result:")).pop() || `exit ${output.code}`;
     results[id] = line;
   }

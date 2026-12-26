@@ -1,6 +1,8 @@
 // End-to-end test of the three sites with a scripted model, in headless Chrome.
 //
-//   node tools/e2e.mjs [--chrome <path>]
+//   node tools/e2e.mjs [--chrome <path>]          # dist/local, served on this computer
+//   node tools/e2e.mjs --env prod                  # the live sites in sites.config.json
+//   node tools/e2e.mjs --env prod --only hotel     # only the hotel's own page
 //
 // Nothing here calls a real AI provider. The browser's requests to the default router
 // (https://api.otari.ai/api/v1) are answered by the script below, which plays each
@@ -11,7 +13,7 @@
 // frames on their own origins) and the hotel's booking window. Screenshots go to
 // screenshots/e2e-*.png.
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
@@ -24,8 +26,14 @@ const CHROME = chromeFlag > 0 ? process.argv[chromeFlag + 1] : (process.env.CHRO
 // Made up for this test; it has the shape of an Otari key and works nowhere.
 const FAKE_KEY = "otk_e2etestonly_notarealkey_0000000000000000";
 const MODEL = "alibaba/qwen3.8-flash";
-const CONCIERGE = "http://[::1]:8083/";
-const HOTEL = "http://127.0.0.1:8080/";
+const envFlag = process.argv.indexOf("--env");
+const ENV = envFlag > 0 ? process.argv[envFlag + 1] : "local";
+const ONLY_HOTEL = process.argv.includes("--only") && process.argv[process.argv.indexOf("--only") + 1] === "hotel";
+const ORIGINS = JSON.parse(await readFile(path.join(ROOT, "sites.config.json"), "utf8")).envs[ENV];
+const CONCIERGE = `${ORIGINS.concierge}/`;
+const HOTEL = `${ORIGINS.hotel}/`;
+// Screenshots of the live sites get their own names.
+const PREFIX = ENV === "local" ? "e2e-" : `${ENV}-e2e-`;
 
 /**
  * Plays the model for every agent, from the request the runtime sends.
@@ -329,7 +337,7 @@ async function waitForChat(page, text, timeout = 60000) {
 }
 
 await mkdir(SHOTS, { recursive: true });
-const servers = await serveAll("local");
+const servers = ENV === "local" ? await serveAll("local") : [];
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });
 const model = new ScriptedModel();
 const partnerRequestsWithKey = [];
@@ -350,7 +358,7 @@ try {
     const headers = { ...request.headers() };
     const cookie = headers.cookie || "";
     delete headers.cookie;
-    const partnerHost = /^http:\/\/(127\.0\.0\.1|localhost):/.test(url);
+    const partnerHost = [ORIGINS.hotel, ORIGINS.clinic].some((origin) => url.startsWith(`${origin}/`));
     if (JSON.stringify(headers).includes(FAKE_KEY) || (partnerHost && !hotelKeySaved && cookie.includes(FAKE_KEY))) {
       partnerRequestsWithKey.push(url);
     }
@@ -367,6 +375,13 @@ try {
     });
   });
 
+  let hotel;
+  if (ONLY_HOTEL) {
+    const today = new Date().toISOString().slice(0, 10);
+    model.trip = { checkIn: ScriptedModel.addDays(today, 14), checkOut: ScriptedModel.addDays(today, 16) };
+    hotel = page;
+    await hotel.goto(HOTEL, { waitUntil: "networkidle" });
+  } else {
   // 1. The concierge plans a visit with both partner networks.
   await page.goto(CONCIERGE, { waitUntil: "networkidle" });
   await saveKey(page);
@@ -374,18 +389,18 @@ try {
   await send(page, "I need an implant consultation and two nights nearby for 2 people, starting two weeks from today. Plan it.");
   const card = page.locator('#ns-msgs .ns-consent-actions [data-d="allow"]').last();
   await card.waitFor({ timeout: 30000 });
-  await page.screenshot({ path: path.join(SHOTS, "e2e-1-concierge-consent-card.png") });
+  await page.screenshot({ path: path.join(SHOTS, `${PREFIX}1-concierge-consent-card.png`) });
   await card.click();
   await page.locator('#ns-msgs .ns-consent-actions [data-d="allow"]').last().waitFor({ timeout: 30000 });
   await page.locator('#ns-msgs .ns-consent-actions [data-d="allow"]').last().click();
   await waitForChat(page, "Here is your plan");
   await page.waitForTimeout(800);
   await page.locator("#assistant").scrollIntoViewIfNeeded();
-  await page.screenshot({ path: path.join(SHOTS, "e2e-2-concierge-plan-chat.png") });
+  await page.screenshot({ path: path.join(SHOTS, `${PREFIX}2-concierge-plan-chat.png`) });
   const planItems = await page.locator("#plan .plan-items li").count();
   assert.equal(planItems, 3, "The plan on the page has check-in, appointment and check-out.");
   await page.locator("#trip").scrollIntoViewIfNeeded();
-  await page.screenshot({ path: path.join(SHOTS, "e2e-3-concierge-plan-on-page.png") });
+  await page.screenshot({ path: path.join(SHOTS, `${PREFIX}3-concierge-plan-on-page.png`) });
   console.log(`1. Concierge plan: ${model.trip.unit}, ${model.trip.total}; appointment ${model.trip.appointment} ${model.trip.time}.`);
 
   // 2. The visitor books the apartment in the hotel's own window.
@@ -395,30 +410,31 @@ try {
   await page.locator('#ns-msgs .ns-consent-actions [data-d="allow"]').last().click();
   const open = page.locator('#ns-msgs [data-d="open"]').last();
   await open.waitFor({ timeout: 30000 });
-  await page.screenshot({ path: path.join(SHOTS, "e2e-4-concierge-open-partner-window.png") });
+  await page.screenshot({ path: path.join(SHOTS, `${PREFIX}4-concierge-open-partner-window.png`) });
   const [popup] = await Promise.all([context.waitForEvent("page"), open.click()]);
   await popup.waitForSelector("#write-name", { timeout: 20000 });
   await popup.setViewportSize({ width: 700, height: 760 });
   await popup.fill("#write-name", "Sara Adel");
   await popup.fill("#write-phone", "0100 555 0199");
-  await popup.screenshot({ path: path.join(SHOTS, "e2e-5-hotel-booking-window.png") });
+  await popup.screenshot({ path: path.join(SHOTS, `${PREFIX}5-hotel-booking-window.png`) });
   // The runtime closes the window as soon as the request is sent.
   await Promise.all([popup.waitForEvent("close", { timeout: 15000 }), popup.click("button[type=submit]")]);
   await waitForChat(page, "Booking request YS-");
   await page.waitForTimeout(500);
-  await page.screenshot({ path: path.join(SHOTS, "e2e-7-concierge-booking-code.png") });
+  await page.screenshot({ path: path.join(SHOTS, `${PREFIX}7-concierge-booking-code.png`) });
   const code = (await page.textContent("#ns-msgs")).match(/YS-[A-Z0-9]{4}/)[0];
   console.log(`2. Booked in the hotel's window: ${code}.`);
   await popup.close().catch(() => {});
 
   // 3. The hotel's own page shows the request, made through the partner window.
-  const hotel = await context.newPage();
+  hotel = await context.newPage();
   hotel.on("pageerror", (error) => problems.push(error.message));
   await hotel.goto(HOTEL, { waitUntil: "networkidle" });
   await hotel.locator("#book").scrollIntoViewIfNeeded();
   assert.ok((await hotel.textContent("#requests")).includes(code), "The hotel page lists the request made in its window.");
-  await hotel.screenshot({ path: path.join(SHOTS, "e2e-8-hotel-requests.png") });
+  await hotel.screenshot({ path: path.join(SHOTS, `${PREFIX}8-hotel-requests.png`) });
   console.log("3. The hotel page lists the request made through its window.");
+  }
 
   // 4. On the hotel's own page, in Arabic: a question, then a request it confirms first.
   await hotel.click("[data-lang-switch]");
@@ -428,27 +444,28 @@ try {
   await send(hotel, `هل توجد شقة متاحة لشخصين من ${model.trip.checkIn} إلى ${model.trip.checkOut}؟ وكم السعر؟`);
   await waitForChat(hotel, "المتاح لشخصين");
   await hotel.waitForTimeout(500);
-  await hotel.screenshot({ path: path.join(SHOTS, "e2e-9-hotel-arabic-answer.png") });
+  await hotel.screenshot({ path: path.join(SHOTS, `${PREFIX}9-hotel-arabic-answer.png`) });
   await send(hotel, "احجز أول شقة متاحة باسم سارة عادل، هاتف 0100 555 0199");
   const dialog = hotel.locator("dialog.assistant-review");
   await dialog.waitFor({ timeout: 30000 });
-  await hotel.screenshot({ path: path.join(SHOTS, "e2e-10-hotel-arabic-confirm-dialog.png") });
+  await hotel.screenshot({ path: path.join(SHOTS, `${PREFIX}10-hotel-arabic-confirm-dialog.png`) });
   await dialog.locator("button:not(.assistant-decline)").last().click();
   await waitForChat(hotel, "تم.");
   await hotel.waitForTimeout(500);
-  await hotel.screenshot({ path: path.join(SHOTS, "e2e-11-hotel-arabic-request-sent.png") });
+  await hotel.screenshot({ path: path.join(SHOTS, `${PREFIX}11-hotel-arabic-request-sent.png`) });
   console.log("4. Arabic question and confirmed booking request on the hotel page.");
 
   // Checks across the whole run.
   const agents = [...new Set(model.requests.map((entry) => entry.agent))];
   console.log(`Agents that ran: ${agents.join(", ")}`);
-  for (const expected of ["concierge_assistant", "yasmina_assistant", "lulu_assistant", "yasmina_bookings"]) {
+  const expectedAgents = ONLY_HOTEL ? ["yasmina_assistant", "yasmina_bookings"] : ["concierge_assistant", "yasmina_assistant", "lulu_assistant", "yasmina_bookings"];
+  for (const expected of expectedAgents) {
     assert.ok(agents.includes(expected), `${expected} ran.`);
   }
   assert.ok(!agents.includes("unknown"), "Every model request carried a published agent's instructions.");
   assert.ok(model.requests.every((entry) => entry.authorization === `Bearer ${FAKE_KEY}`), "Every model request went to the router with the visitor's key.");
   const partnerCalls = model.requests.filter((entry) => entry.agent !== "concierge_assistant" && entry.tools.includes("website_book_stay"));
-  assert.ok(partnerCalls.length > 0, "The hotel's network ran inside the concierge's page with the shared actions.");
+  assert.ok(ONLY_HOTEL || partnerCalls.length > 0, "The hotel's network ran inside the concierge's page with the shared actions.");
   assert.deepEqual(partnerRequestsWithKey, [], "No request to a partner site, and no header but the router's Authorization, carried the key.");
   assert.deepEqual(problems, [], "No page errors.");
   console.log(`Model requests: ${model.requests.length}; requests to partner sites with the key: ${partnerRequestsWithKey.length}.`);

@@ -17,6 +17,10 @@ page's own data, so anyone can try it before setting up a model.
 > Wadi Al-Noor and its businesses are **fictional**. Names, prices, addresses and phone
 > numbers are made up; booking requests are saved only in your browser and nobody calls.
 
+**Live:** https://wadi-yasmina-suites.vercel.app/ (hotel). Planned, not deployed yet:
+https://wadi-lulu-dental.vercel.app/ (clinic), https://wadi-concierge.vercel.app/ (concierge) —
+see `DEPLOY.md`.
+
 | Site | Network URL (local) | Agents | What it can do |
 | --- | --- | --- | --- |
 | **Yasmina Garden Suites** (hotel apartments) | `http://127.0.0.1:8080/yasmina_suites` | `yasmina_assistant` → `yasmina_bookings` | Apartments, prices, house rules, live free dates (14-night calendar), fill the booking form, send a booking request after the visitor confirms |
@@ -85,10 +89,15 @@ All run on Windows 11 with Node 24 and Chrome 159, one browser at a time.
 | Check | Command | Result |
 | --- | --- | --- |
 | Challenge repo's build validation (parser, validator, manifest, bridge, partner URLs) | `node tools/build.mjs local` and `prod` | 3/3 sites: no errors, no warnings |
-| **Official Stage 1 conformance check** (files + page check in headless Chrome, scripted model) | `node tools/conformance.mjs` | **hotel PASS, clinic PASS, concierge PASS** (P2 skipped: no key) — reports in `reports/` |
+| **Official Stage 1 conformance check** (files + page check in headless Chrome, scripted model) | `node tools/conformance.mjs` | **hotel PASS, clinic PASS, concierge PASS** locally (P2 skipped: no key) — reports in `reports/` |
+| Official check on the **live** hotel (https, Vercel headers and CSP) | `check_site.mjs https://wadi-yasmina-suites.vercel.app/` | **PASS**, no warnings (P2 skipped: no key) — `reports/conformance-live-hotel.txt` |
 | Node unit/integration tests (real runtime, scripted model) | `npm test` | 25/25 pass |
 | Browser smoke test (boot, CSP, console, EN/AR/mobile screenshots) | `node tools/smoke.mjs` | 3/3 boot with no console errors under the generated CSP (local variant) |
 | End-to-end cross-site test (scripted model, everything else real) | `node tools/e2e.mjs` | PASS: concierge → consent cards → hotel + clinic networks run in the concierge page via their bridges → plan on page → booking in the hotel's own window → request appears on the hotel site → Arabic chat + Arabic confirmation dialog on the hotel site; the key never reached a partner site |
+
+`node tools/e2e.mjs --env prod --only hotel` also passes on the live hotel. To try a real model
+headlessly with a free key (Google AI Studio, Groq, OpenRouter…), see "Try a real model" in
+`DEPLOY.md` and `tools/real-model-check.mjs`.
 
 The scripted model in `tools/e2e.mjs` stands in for the AI provider (its replies say
 `scripted-test-model`); it never contacts a provider. A real model's wording will differ.
@@ -105,14 +114,15 @@ src/
   clinic/             Lulu Dental Clinic (same layout, lulu_dental.hocon)
   concierge/          Wadi Al-Noor Concierge (wadi_concierge.hocon calls the two partners)
 tools/
-  build.mjs           builds dist/<env>/<site>, puts in the origins, writes _headers + vercel.json,
+  build.mjs           builds dist/<env>/<site>, puts in the origins, writes vercel.json + _headers,
                       runs the challenge repo's build_network.mjs and --check
   serve.mjs           local server that applies each site's _headers
   conformance.mjs     runs the official check_site.mjs on the three local sites
-  smoke.mjs, e2e.mjs  headless-Chrome tests and screenshots
+  smoke.mjs, e2e.mjs  headless-Chrome tests and screenshots (e2e: --env prod for the live sites)
+  real-model-check.mjs  one site with a real model, key from REAL_LLM_KEY (never printed)
   fetch-agentic-web.mjs  clones the challenge repo into vendor/
 tests/                Node tests (node --test)
-sites.config.json     the three origins for "local" and "prod"
+sites.config.json     the three origins for "local", "prod" (Vercel) and "cloudflare"
 screenshots/          screenshots for the submission
 reports/              official conformance reports
 ```

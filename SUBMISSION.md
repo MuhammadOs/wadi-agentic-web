@@ -1,7 +1,7 @@
 # Devpost submission kit
 
 Everything to paste into the Devpost form, the 2-minute video script and the screenshot list.
-Replace the `<...>` links once the sites are deployed (see `DEPLOY.md`).
+The site links are the Vercel addresses in `sites.config.json` (`prod`); see `DEPLOY.md` for which are live. Replace the remaining `<...>` links.
 
 ---
 
@@ -16,9 +16,9 @@ your browser, on your key, after you allow each site. Bilingual Arabic/English.
 
 ## Links ("Try it out")
 
-- Concierge (main entry): `<https://wadi-concierge.pages.dev/>`
-- Hotel apartments: `<https://yasmina-suites.pages.dev/>`
-- Dental clinic: `<https://lulu-dental.pages.dev/>`
+- Concierge (main entry): https://wadi-concierge.vercel.app/ *(planned address — not deployed yet)*
+- Hotel apartments: https://wadi-yasmina-suites.vercel.app/ *(live)*
+- Dental clinic: https://wadi-lulu-dental.vercel.app/ *(planned address — not deployed yet)*
 - Source code (MIT): `<https://github.com/<your-account>/<repo>>`
 - Demo video: `<YouTube link>`
 
@@ -30,7 +30,7 @@ URL it finds in the submission.
 HTML, CSS, JavaScript (ES modules, no framework), JSON / HOCON agent networks (Neuro SAN data
 model), the challenge's reference browser runtime (nsdeploy-based, from
 cognizant-ai-labs/agentic-web), Mozilla Otari (default LLM router; any OpenAI-compatible
-provider works with BYOK), Cloudflare Pages (static hosting), Node.js test runner, Playwright
+provider works with BYOK), Vercel (static hosting; Cloudflare Pages also supported), Node.js test runner, Playwright
 (headless Chrome tests). AI-assisted development (Claude Code) — keep or adjust this line to
 match the official rules on AI tools.
 
@@ -192,7 +192,7 @@ Optional: a screenshot of the terminal showing `Result: PASS` for the three site
 ## Before you press Submit
 
 - [ ] Registered on Devpost and read the official rules (eligibility, AI-tool rules, IP).
-- [ ] Sites deployed on https, `check_site.mjs` → `Result: PASS` on each live URL
+- [ ] All three sites deployed on https (hotel is live; clinic and concierge still to deploy), `check_site.mjs` → `Result: PASS` on each live URL
       (ideally with `CONFORMANCE_OTARI_API_KEY` set, so the real-model check P2 runs too).
 - [ ] Tried the full flow by hand with a real key (plan, both cards, booking window).
 - [ ] Public GitHub repository with this code and the MIT license.

@@ -81,7 +81,7 @@ class BridgeActions {
     const store = new ClinicStore();
     return new WriteWindow({
       name: "book_appointment",
-      description: "Send an appointment request for one service at one open time, in one call, only once the visitor agrees. Call website_find_open_slots first and use its ids and times. A window opens on the clinic's site, where the visitor checks it and types the patient's own name and phone, so never ask for them. It returns once the visitor has confirmed or cancelled there: the request code and the appointment, or ok false with the reason. It is not a confirmed appointment until the clinic calls back.",
+      description: "Only for an explicit request to book, never to check open times or prices. Send an appointment request for one service at one open time, in one call, only once the visitor agrees. Call website_find_open_slots first and use its ids and times. A window opens on the clinic's site, where the visitor checks it and types the patient's own name and phone, so never ask for them. It returns once the visitor has confirmed or cancelled there: the request code and the appointment, or ok false with the reason. It is not a confirmed appointment until the clinic calls back.",
       callers: BridgeActions.WRITE_CALLERS,
       inputSchema: {
         type: "object",

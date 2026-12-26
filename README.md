@@ -94,6 +94,12 @@ All run on Windows 11 with Node 24 and Chrome 159, one browser at a time.
 | Browser smoke test (boot, CSP, console, EN/AR/mobile screenshots) | `node tools/smoke.mjs` | 3/3 boot with no console errors under the generated CSP (local variant) |
 | End-to-end cross-site test (scripted model, everything else real) | `node tools/e2e.mjs` | PASS: concierge → consent cards → hotel + clinic networks run in the concierge page via their bridges → plan on page → booking in the hotel's own window → request appears on the hotel site → Arabic chat + Arabic confirmation dialog on the hotel site; the key never reached a partner site |
 
+With a real model (free Google AI Studio key, `gemini-3.5-flash-lite`,
+`node tools/real-model-check.mjs`), the live concierge plan contacted both partners, got their
+real answers and wrote a 3-item plan in **3 runs out of 3, in 27–33 s** each (7–8 model
+requests); the user's own prompt "Plan a 2-day visit…" took 12 s; a booking through the
+hotel's window took 10 s; hotel and clinic questions take about 4 s.
+
 `node tools/e2e.mjs --env prod` passes on the three live sites too. A concierge plan takes 7
 model requests (concierge 3, hotel 2, clinic 2), and only **5 in sequence**: the first reply
 makes all its calls at once, and the two partner networks then run in parallel. To try a real model
@@ -120,7 +126,9 @@ tools/
   serve.mjs           local server that applies each site's _headers
   conformance.mjs     runs the official check_site.mjs on the three local sites
   smoke.mjs, e2e.mjs  headless-Chrome tests and screenshots (e2e: --env prod for the live sites)
-  real-model-check.mjs  one site with a real model, key from REAL_LLM_KEY or .env.local (never printed)
+  real-model-check.mjs  one site with a real model, key from REAL_LLM_KEY or .env.local (never printed);
+                      --trace shows which agent called which tool, --book completes partner windows
+  record-demo.mjs     the 1920x1080 demo recording with a real model, edited into video/screen.mp4
   fetch-agentic-web.mjs  clones the challenge repo into vendor/
 tests/                Node tests (node --test)
 sites.config.json     the three origins for "local", "prod" (Vercel) and "cloudflare"
@@ -161,6 +169,14 @@ model on a free tier can spend that on a two-partner plan, so:
   read: `check_availability` and `find_open_slots` return the prices, terms and link an
   answer needs. The booking specialists send the request at once (the site checks it) instead
   of checking first. `max_steps` is 8.
+- **Reads and bookings kept apart.** A partner's front agent has only read tools; the
+  booking window (`book_stay`, `book_appointment`) belongs to the bookings agent, which acts
+  only on a request that starts with "Book:". In the first real test the hotel's front agent
+  answered a plain availability question by opening its booking window; now it cannot.
+- **No chat forms (CRUSE).** With forms on, the model sometimes drew a form to collect
+  details instead of acting, and a partner's forms are never shown to the calling site's
+  visitor anyway. All three networks now answer in Markdown (tables for options); the
+  build's only warning is that CRUSE is off.
 - **A faster default for free Gemini keys.** A Google AI Studio key now defaults to
   `gemini-3.5-flash-lite` (Google's fastest stable Flash-Lite) instead of `gemini-3.8-flash`.
 - **A useful message if time still runs out.** The chat adds a tip in English and Arabic:

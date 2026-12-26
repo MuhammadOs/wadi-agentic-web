@@ -101,7 +101,7 @@ class BridgeActions {
     const store = new HotelStore();
     return new WriteWindow({
       name: "book_stay",
-      description: "Send a booking request for one apartment, in one call, only once the visitor agrees. Call website_check_availability first and use its ids. A window opens on the hotel's site, where the visitor checks the stay and types their own name and phone, so never ask for them. It returns once the visitor has confirmed or cancelled there: the request code and the stay, or ok false with the reason. The request is not a confirmed booking until reception calls back.",
+      description: "Only for an explicit request to book, never to check dates or prices. Send a booking request for one apartment, in one call, only once the visitor agrees. Call website_check_availability first and use its ids. A window opens on the hotel's site, where the visitor checks the stay and types their own name and phone, so never ask for them. It returns once the visitor has confirmed or cancelled there: the request code and the stay, or ok false with the reason. The request is not a confirmed booking until reception calls back.",
       callers: BridgeActions.WRITE_CALLERS,
       inputSchema: {
         type: "object",

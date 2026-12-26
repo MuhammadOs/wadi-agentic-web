@@ -8,3 +8,6 @@ reports/run-*.log
 .wrangler/
 .vercel/
 .env.local
+video/raw/
+video/*.mp4
+video/*.webm

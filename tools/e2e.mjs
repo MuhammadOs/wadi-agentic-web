@@ -169,7 +169,7 @@ class ScriptedModel {
     if (agent === "concierge_assistant") {
       if (/book/i.test(request)) {
         if (!results.yasmina_suites) {
-          return { calls: [{ name: "yasmina_suites", args: { request: `Please book the ${this.trip.unitId} from ${this.trip.checkIn} to ${this.trip.checkOut} for 2 guests.` } }] };
+          return { calls: [{ name: "yasmina_suites", args: { request: `Book: the ${this.trip.unitId} from ${this.trip.checkIn} to ${this.trip.checkOut} for 2 guests.` } }] };
         }
         const text = ScriptedModel.partnerText(results.yasmina_suites);
         return { text: `Yasmina Garden Suites says: ${text}\n\nThe request is not a confirmed booking yet: reception calls you back to confirm.` };
@@ -185,8 +185,8 @@ class ScriptedModel {
         return {
           calls: [
             { name: "website_get_trip_plan", args: {} },
-            { name: "yasmina_suites", args: { request: `Which apartments are free for 2 guests from ${checkIn} to ${checkOut}, and what does each cost?` } },
-            { name: "lulu_dental", args: { request: `Open times for an implant consultation from ${ScriptedModel.addDays(checkIn, 1)}, over 3 days?` } },
+            { name: "yasmina_suites", args: { request: `Question: which apartments are free for 2 guests from ${checkIn} to ${checkOut}, and what does each cost?` } },
+            { name: "lulu_dental", args: { request: `Question: open times for an implant consultation from ${ScriptedModel.addDays(checkIn, 1)}, over 3 days?` } },
           ],
         };
       }
@@ -214,13 +214,13 @@ class ScriptedModel {
       return { text: `Here is your plan (it is on the page now):\n\n| Day | What |\n|---|---|\n| ${this.trip.checkIn} | Check in at Yasmina Garden Suites, ${this.trip.unit} (${this.trip.total} for 2 nights) |\n| ${this.trip.appointment} ${this.trip.time} | Implant consultation at Lulu Dental Clinic (EGP 600) |\n| ${this.trip.checkOut} | Check out by 12:00 |\n\nNothing is booked yet. Say "book the apartment" and Yasmina Garden Suites will open its own window for you.` };
     }
     if (agent === "yasmina_assistant") {
-      if (tools.includes("website_book_stay") && /book/i.test(request)) {
-        if (!results.website_book_stay) {
-          const unitId = (request.match(/(garden_studio|one_bedroom|family_two_bedroom|rooftop_penthouse)/) || [])[1];
-          return { calls: [{ name: "website_book_stay", args: { unitId, checkIn: dates[0], checkOut: dates[1], guests: 2 } }] };
+      if (/^Book:/.test(request)) {
+        // Another site asks to book: only the bookings agent can, through our window.
+        assert.ok(!tools.includes("website_book_stay"), "The front agent has no booking tool.");
+        if (!results.yasmina_bookings) {
+          return { calls: [{ name: "yasmina_bookings", args: { request } }] };
         }
-        const done = ScriptedModel.receipt(results.website_book_stay);
-        return { text: done.ok ? `Booking request ${done.code} sent: ${done.summary} ${done.status}` : `Nothing was sent: ${done.reason}` };
+        return { text: ScriptedModel.partnerText(results.yasmina_bookings) };
       }
       if (/احجز/.test(request)) {
         if (!results.yasmina_bookings) {
@@ -241,6 +241,14 @@ class ScriptedModel {
         return { text: `المتاح لشخصين من ${found.checkIn.ar} إلى ${found.checkOut.ar}:\n${free.map((result) => `- ${result.unit.ar}: ${result.total.ar}`).join("\n")}\n\nالدفع عند الوصول، والإلغاء مجاني حتى 48 ساعة قبل الوصول.` };
       }
       return { text: `Free for 2 guests, ${found.checkIn.date} to ${found.checkOut.date}:\n${free.map((result) => `- ${result.unit.en} (${result.unitId}): ${result.total.en} total`).join("\n")}\nPay on arrival. A booking request is confirmed by reception's call-back.` };
+    }
+    if (agent === "yasmina_bookings" && tools.includes("website_book_stay")) {
+      if (!results.website_book_stay) {
+        const unitId = (request.match(/(garden_studio|one_bedroom|family_two_bedroom|rooftop_penthouse)/) || [])[1];
+        return { calls: [{ name: "website_book_stay", args: { unitId, checkIn: dates[0], checkOut: dates[1], guests: 2 } }] };
+      }
+      const done = ScriptedModel.receipt(results.website_book_stay);
+      return { text: done.ok ? `Booking request ${done.code} sent: ${done.summary} ${done.status}` : `Nothing was sent: ${done.reason}` };
     }
     if (agent === "yasmina_bookings") {
       if (!results.website_request_booking) {
@@ -428,7 +436,10 @@ try {
   await open.waitFor({ timeout: 30000 });
   await page.screenshot({ path: path.join(SHOTS, `${PREFIX}4-concierge-open-partner-window.png`) });
   const [popup] = await Promise.all([context.waitForEvent("page"), open.click()]);
-  await popup.waitForSelector("#write-name", { timeout: 45000 });
+  await popup.waitForSelector("#write-name", { timeout: 45000 }).catch(async (error) => {
+    console.log(`  The window shows: ${(await popup.textContent("body").catch(() => "(closed)"))?.slice(0, 300)} (${popup.url()})`);
+    throw error;
+  });
   await popup.setViewportSize({ width: 700, height: 760 });
   await popup.fill("#write-name", "Sara Adel");
   await popup.fill("#write-phone", "0100 555 0199");

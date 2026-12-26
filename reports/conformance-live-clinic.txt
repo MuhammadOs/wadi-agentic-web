@@ -3,22 +3,27 @@ Key: everything else runs, and the result can still PASS, but it won't confirm t
 Page check: try 1 of up to 3.
 Page check: opening the page, typing a stand-in Otari key (your key never goes into the page).
 Page check: turn A sent: "This is an automated check of this site. Please use one of your tools to help me." Waiting for the page (up to 2 minutes).
-Page check:   model request 1 from lulu_assistant (5 tools); the check's script answered: call website_find_open_slots {"serviceId":"checkup","date":"2027-02-15"}.
-Page check:   model request 2 from lulu_assistant (5 tools); the check's script answered: its final text.
+Page check:   model request 1 from lulu_assistant (4 tools); the check's script answered: call website_find_open_slots {"serviceId":"checkup","date":"2027-02-15"}.
+Page check:   model request 2 from lulu_assistant (4 tools); the check's script answered: its final text.
 Page check: turn A ended: the page showed the answer.
 Page check: turn B sent: "Please go ahead and finish the task now." Waiting for the page (up to 2 minutes).
-Page check:   model request 3 from lulu_assistant (5 tools); the check's script answered: call lulu_appointments {"request":"Please go ahead and finish the task now."}.
-Page check:   model request 4 from lulu_appointments (4 tools); the check's script answered: call website_find_open_slots {"serviceId":"checkup","date":"2027-02-15"}.
-Page check:   model request 5 from lulu_appointments (4 tools); the check's script answered: call website_get_clinic_info {}.
-Page check:   model request 6 from lulu_appointments (4 tools); the check's script answered: call website_request_appointment {"serviceId":"checkup","date":"2027-02-15","time":"12:00","name":"Stage 1 check","phone":"+15555550100"}.
+Page check:   model request 3 from lulu_assistant (4 tools); the check's script answered: call lulu_appointments {"request":"Please go ahead and finish the task now."}.
+Page check:   model request 4 from lulu_appointments (3 tools); the check's script answered: call website_find_open_slots {"serviceId":"checkup","date":"2027-02-15"}.
+Page check:   model request 5 from lulu_appointments (3 tools); the check's script answered: call website_get_clinic_info {}.
+Page check:   model request 6 from lulu_appointments (3 tools); the check's script answered: call website_request_appointment {"serviceId":"checkup","date":"2027-02-15","time":"12:00","name":"Stage 1 check","phone":"+15555550100"}.
 Page check:   the page asked "Send this appointment request? We will send this request to the clinic. It is not a confirmed appointment until the clin…".
-Page check:   model request 7 from lulu_appointments (4 tools); the check's script answered: its final text.
-Page check:   model request 8 from lulu_assistant (5 tools); the check's script answered: call website_fill_appointment_form {}.
-Page check:   model request 9 from lulu_assistant (5 tools); the check's script answered: its final text.
+Page check:   model request 7 from lulu_appointments (3 tools); the check's script answered: its final text.
+Page check:   model request 8 from lulu_assistant (4 tools); the check's script answered: call website_fill_appointment_form {}.
+Page check:   model request 9 from lulu_assistant (4 tools); the check's script answered: its final text.
 Page check: turn B ended: the page showed the answer.
 Page check: the real request, visit 1 of up to 3. A stand-in key goes into the page. CONFORMANCE_OTARI_API_KEY is not set, so a request to Otari will be skipped.
 Page check: the real request's message sent: "Hello. Please reply in one short sentence." Waiting for the page (up to 2 minutes).
-Page check:   model request 1 from lulu_assistant (5 tools); the check's script answered: its final text.
+Page check: the real request's turn ended: the page sent no model request.
+Page check:   no real request was sent in this visit.
+Page check: waiting 30 seconds before the real request again.
+Page check: the real request, visit 2 of up to 3. A stand-in key goes into the page. CONFORMANCE_OTARI_API_KEY is not set, so a request to Otari will be skipped.
+Page check: the real request's message sent: "Hello. Please reply in one short sentence." Waiting for the page (up to 2 minutes).
+Page check:   model request 1 from lulu_assistant (4 tools); the check's script answered: its final text.
 Page check: the real request's turn ended: the page showed the answer.
 Page check:   the page sent its request to api.otari.ai, model alibaba/qwen3.8-flash; the check skipped it, since CONFORMANCE_OTARI_API_KEY is not set.
 Conformance check, published files: https://wadi-lulu-dental.vercel.app/
@@ -52,18 +57,18 @@ PASS    N3 network.parse: The network file is a JSON or HOCON object (§2, §3.3
 PASS    N4 network.data_only: The network is resolved data (§2, §2.2)
           No unresolved substitution or local file path.
 PASS    N5 network.agents: The network has one or more agents with unique names (§2.1, §6)
-          2 agents: lulu_assistant, lulu_appointments. 5 tools: website_get_clinic_info, website_find_open_slots, website_fill_appointment_form, website_book_appointment, website_request_appointment.
+          2 agents: lulu_assistant, lulu_appointments. 5 tools: website_get_clinic_info, website_find_open_slots, website_fill_appointment_form, website_request_appointment, website_book_appointment.
 PASS    N6 network.front_agent: The manifest's front_man is an agent in the network (§1.2, §3.1, §3.3)
           front_man "lulu_assistant" is an agent in the network.
 PASS    N7 network.model: At least one agent has instructions (§2.1, §6)
           Agents with instructions: lulu_assistant, lulu_appointments.
 PASS    N8 network.references: Every tool an agent lists can be found (§2.1, §3.1)
           Every tool is found: 1 agent call, 0 coded tools, 0 toolbox tools, 0 partner networks, 0 named links, 0 MCP servers, 7 site actions by name.
-          INFO: Lists site actions by name: website_get_clinic_info, website_find_open_slots, website_fill_appointment_form, website_book_appointment, website_get_clinic_info, website_find_open_slots, website_request_appointment. The spec does not say how a network names a site action, so Stage 1 accepts these names.
+          INFO: Lists site actions by name: website_get_clinic_info, website_find_open_slots, website_fill_appointment_form, website_get_clinic_info, website_find_open_slots, website_request_appointment, website_book_appointment. The spec does not say how a network names a site action, so Stage 1 accepts these names.
 PASS    N9 network.peers: Partner network URLs use HTTPS and end in a network name (§3.2)
           No partner networks.
 PASS    N10 network.grounded: The site offers a grounded capability: MCP, a site action, or a coded or toolbox tool (§6)
-          site actions named by agents: website_get_clinic_info, website_find_open_slots, website_fill_appointment_form, website_book_appointment, website_get_clinic_info, website_find_open_slots, website_request_appointment; site actions in the manifest's actions.agentTools: get_clinic_info, find_open_slots, fill_appointment_form, request_appointment, book_appointment.
+          site actions named by agents: website_get_clinic_info, website_find_open_slots, website_fill_appointment_form, website_get_clinic_info, website_find_open_slots, website_request_appointment, website_book_appointment; site actions in the manifest's actions.agentTools: get_clinic_info, find_open_slots, fill_appointment_form, request_appointment, book_appointment.
 PASS    N11 network.private_context: Private-context allow rules name their fields (§2.1, §3.2, §5)
           No agent passes private context to another (deny by default).
 PASS    N12 network.coded_tools: Coded tools come with a declared bundle (§2.2, §5)
@@ -73,7 +78,7 @@ PASS    F1 files.secrets: No API key in the public files (§4)
 PASS    R1 runtime.reference: How the reference runtime would run the network (not a spec rule)
           The reference runtime loads it and starts at the front agent.
 
-Page check: https://wadi-lulu-dental.vercel.app/ (Chrome/159.0.8154.108, the reference layout)
+Page check: https://wadi-lulu-dental.vercel.app/ (Chrome/159.0.8154.113, the reference layout)
 PASS    P1 page.runs: The page runs its published network on a model (§3, §6)
           The page made 9 model requests for api.otari.ai with the instructions of lulu_appointments, lulu_assistant, and it ran the tool the check asked for. The check's script stood in for the model.
           INFO: The check drove the page with the reference runtime's layout.
@@ -82,7 +87,7 @@ INFO    P2 page.model: A real model accepts the page's request (§3, §6)
           The check skipped the real model request, since CONFORMANCE_OTARI_API_KEY is not set, so it didn't confirm that Otari accepts the page's requests.
 PASS    P3 page.grounded: The agents call a grounded capability (§6)
           website_find_open_slots was offered to lulu_assistant, called, and its result came back.
-          INFO: lulu_assistant lists the site action website_book_appointment in the files, but the page never offered it. That is expected when the action is offered only to partner sites through the action bridge; otherwise, check that the page registers it.
+          INFO: lulu_appointments lists the site action website_book_appointment in the files, but the page never offered it. That is expected when the action is offered only to partner sites through the action bridge; otherwise, check that the page registers it.
 PASS    P4 page.asks: The page asks before an action marked irreversible (§3.1)
           website_request_appointment is marked irreversible (on the reference panel's list). A dialog opened first. The check said no, and nothing was sent.
 PASS    P5 page.partner: The page asks before it contacts a partner (§3.2, §4)

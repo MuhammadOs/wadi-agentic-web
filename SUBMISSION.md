@@ -113,8 +113,10 @@ cross-site flow. Hosting is static and free; the site owner pays nothing for mod
   networks included, and a first real test on a free Gemini key ran out of time. We cut the
   plan to five model calls in sequence (the first reply makes all its calls at once, the two
   partner networks run in parallel, each partner answers with one read), gave the front agent
-  today's date from the page, and made the fastest Flash-Lite model the default for free
-  Gemini keys.
+  today's date from the page, made the fastest Flash-Lite model the default for free
+  Gemini keys, and took the booking tool away from the partners' front agents (in the first
+  real run the hotel opened its booking window for a mere availability question). A plan
+  now takes 7–8 model requests and about 12–33 seconds end to end on a free Gemini key.
 - **Honest outcomes.** A request is not a booking: every reply says reception or the clinic
   calls back to confirm, and the agents report refusals from the site's own rules instead of
   improvising.
@@ -146,6 +148,14 @@ data is typed — not the prompts.
 ---
 
 ## 2-minute video script (you on camera, with screen recording)
+
+**Ready-made footage:** `video/screen.mp4` (1920×1080, 1:42) is a recording of the three live
+sites with a real model (free Google AI Studio key, `gemini-3.5-flash-lite`): concierge plan
+with consent cards, both partners answering, the plan on the page, booking in the hotel's own
+window, then the Arabic flow with the site's confirmation dialog. Waits for the model are shown
+3× faster. Read the voice-over in `video/NARRATION.md` over it in your own words (it is timed to
+the footage), optionally with your face in a corner. The table below is the earlier plan for
+recording everything yourself.
 
 Target: 1:50. About 250 spoken words. Record the screen at 1080p; put your camera in a corner.
 Before recording: deploy, add an Otari (or other) key on the concierge and hotel sites, clear
